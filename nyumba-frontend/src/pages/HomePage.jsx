@@ -7,6 +7,7 @@ import ListingCardSkeleton from '../components/ListingCardSkeleton';
 import { toast } from 'react-toastify';
 import { FaMapMarkerAlt, FaTimes } from 'react-icons/fa';
 import AdSlot from '../components/AdSlot'; 
+import MobileAppDownload from '../components/MobileAppDownload';
 // --- 1. IMPORT CAPACITOR PLUGINS ---
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
@@ -195,6 +196,11 @@ const HomePage = () => {
                         </div>
                     )
                 )}
+
+                {/* Mobile App Download Section */}
+                <div className="mt-16">
+                    <MobileAppDownload />
+                </div>
             </div>
         </div>
     );

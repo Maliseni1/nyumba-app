@@ -13,7 +13,6 @@ const RewardsPage = () => {
 
     useEffect(() => {
         const fetchData = async () => {
-            // ... (function is unchanged)
             try {
                 const [refData, profileData] = await Promise.all([
                     getMyReferralData(),
@@ -23,13 +22,16 @@ const RewardsPage = () => {
                 setReferralData(refData.data);
                 setListings(profileData.data.listings || []);
             } catch (error) {
+                console.error('Error loading rewards:', error);
                 toast.error("Could not load your rewards data.");
+                setReferralData({ points: authUser?.points || 0, referralCode: '' });
+                setListings([]);
             } finally {
                 setLoading(false);
             }
         };
         fetchData();
-    }, []);
+    }, [authUser]);
 
     const handleCopy = () => {
         // ... (function is unchanged)

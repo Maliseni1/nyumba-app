@@ -12,14 +12,15 @@ const ChatPage = () => {
     const { selectedConversation, setSelectedConversation, setMessages, setUnreadCount } = useAuth();
 
     useEffect(() => {
-        // ... (fetch logic is unchanged)
         const fetchConversations = async () => {
             setLoading(true);
             try {
                 const { data } = await getConversations();
-                setConversations(data);
+                setConversations(data || []);
             } catch (error) {
+                console.error("Error:", error);
                 toast.error("Could not fetch conversations.");
+                setConversations([]);
             } finally { setLoading(false); }
         };
         fetchConversations();

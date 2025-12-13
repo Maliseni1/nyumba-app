@@ -64,13 +64,20 @@ export const AuthContextProvider = ({ children }) => {
                 return; // Stop here to prevent crash
             }
 
-            const newSocket = io(socketUrl, {
+            // Remove /api from the end to get the base server URL
+            const baseUrl = socketUrl.replace('/api', '');
+
+            const newSocket = io(baseUrl, {
                 query: { userId: authUser._id },
-                transports: ['websocket']
+                transports: ['websocket', 'polling']
             });
             setSocket(newSocket);
 
             newSocket.on("getOnlineUsers", (users) => setOnlineUsers(users));
+            
+            newSocket.on("connect_error", (error) => {
+                console.error("Socket.io connection error:", error);
+            });
             
             const fetchInitialData = async () => {
                 try {

@@ -35,7 +35,7 @@ const PaymentHistoryPage = () => {
         if (authUser) {
             fetchPaymentHistory();
         }
-    }, [authUser, filters, pagination.currentPage]);
+    }, []);
 
     const fetchPaymentHistory = async () => {
         // ... (fetch logic is unchanged)

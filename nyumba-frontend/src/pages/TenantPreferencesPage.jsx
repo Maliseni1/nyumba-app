@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 // --- 1. IMPORT NEW API FUNCTION AND ICONS ---
 import { getTenantPreferences, updateTenantPreferences, getTenantMatchAnalytics } from '../services/api';
@@ -33,16 +33,16 @@ const TenantPreferencesPage = () => {
     const [analytics, setAnalytics] = useState(null);
 
     // --- 3. NEW FUNCTION TO FETCH ANALYTICS ---
-    const fetchAnalytics = useCallback(async () => {
-        try {
-            const { data } = await getTenantMatchAnalytics();
-            setAnalytics(data);
-        } catch (error) {
-            console.error("Could not load match analytics:", error);
-        }
-    }, []);
-
     useEffect(() => {
+        const fetchAnalytics = async () => {
+            try {
+                const { data } = await getTenantMatchAnalytics();
+                setAnalytics(data);
+            } catch (error) {
+                console.error("Could not load match analytics:", error);
+            }
+        };
+
         const fetchPreferences = async () => {
             try {
                 const { data } = await getTenantPreferences();
@@ -66,7 +66,7 @@ const TenantPreferencesPage = () => {
         };
         fetchPreferences();
         fetchAnalytics(); // --- 4. FETCH ANALYTICS ON PAGE LOAD ---
-    }, [fetchAnalytics]); // Add fetchAnalytics to dependency array
+    }, []);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -108,7 +108,14 @@ const TenantPreferencesPage = () => {
             const { data } = await updateTenantPreferences(dataToSubmit);
             setFormData(data);
             toast.success('Your preferences have been saved!');
-            fetchAnalytics(); // --- 5. REFRESH ANALYTICS ON SAVE ---
+            
+            // --- 5. REFRESH ANALYTICS ON SAVE ---
+            try {
+                const { data: analyticsData } = await getTenantMatchAnalytics();
+                setAnalytics(analyticsData);
+            } catch (error) {
+                console.error("Could not load updated analytics:", error);
+            }
         } catch (error) {
             toast.error(error.response?.data?.message || 'Failed to save preferences.');
         } finally {

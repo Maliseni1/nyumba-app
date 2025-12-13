@@ -20,7 +20,8 @@ import {
     FaCalculator,
     FaSignOutAlt,
     FaChevronDown,
-    FaIdBadge
+    FaIdBadge,
+    FaMobileAlt
 } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { Menu, Transition } from '@headlessui/react';
@@ -58,6 +59,7 @@ const Navbar = () => {
                     {/* --- High-Frequency Actions (unchanged) --- */}
                     <Link to="/map" title="Map View" className="text-subtle-text-color hover:text-text-color transition-colors text-2xl"><FaMap /></Link>
                     <Link to="/forum" title="Community Hub" className="text-subtle-text-color hover:text-text-color transition-colors text-2xl"><FaComments /></Link>
+                    <Link to="/mobile-app" title="Download Mobile App" className="text-subtle-text-color hover:text-accent-color transition-colors text-2xl"><FaMobileAlt /></Link>
                     
                     {isPremium && (
                         <Link to="/support" title="Premium Support" className="text-amber-500 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors text-2xl"><FaHeadset /></Link>
@@ -197,6 +199,7 @@ const Navbar = () => {
                     {/* Main Actions */}
                     <Link to="/map" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2 text-base font-medium text-subtle-text-color hover:bg-border-color hover:text-text-color rounded-md"><FaMap /> Map View</Link>
                     <Link to="/forum" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2 text-base font-medium text-subtle-text-color hover:bg-border-color hover:text-text-color rounded-md"><FaComments /> Community</Link>
+                    <Link to="/mobile-app" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2 text-base font-medium text-subtle-text-color hover:bg-border-color hover:text-accent-color rounded-md"><FaMobileAlt /> Download App</Link>
                     <Link to="/messages" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2 text-base font-medium text-subtle-text-color hover:bg-border-color hover:text-text-color rounded-md"><FaEnvelope /> Messages {unreadCount > 0 && `(${unreadCount})`}</Link>
                     {isPremium && (
                         <Link to="/support" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2 text-base font-medium text-amber-500 dark:text-amber-400 hover:bg-border-color rounded-md"><FaHeadset /> Premium Support</Link>

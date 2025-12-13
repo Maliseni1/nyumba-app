@@ -4,18 +4,26 @@ const config: CapacitorConfig = {
     appId: 'com.nyumba.app',
     appName: 'Nyumba',
     webDir: 'dist',
-
+    version: '1.0.0',
+    ios: {
+        contentInset: 'automatic',
+    },
     server: {
-        url: 'https://nyumba-app.vercel.app',
-        cleartext: true
+        // For production, use your deployed backend URL
+        // For development, use localhost
+        url: process.env.VITE_API_BASE_URL || 'https://nyumba-api.onrender.com',
+        cleartext: false, // Only for production
     },
     
-    // --- CRITICAL ADDITION: GOOGLE AUTH PLUGIN CONFIG ---
+    // --- GOOGLE AUTH & PUSH NOTIFICATIONS CONFIG ---
     plugins: {
         GoogleAuth: {
-            // This MUST be the same WEB Client ID used in strings.xml
+            // Must match Firebase Google OAuth Client ID for Android
             androidClientId: '130430606654-rnfbh5nn37089agcm1lhcq8hjpp9ucg3.apps.googleusercontent.com',
-            scopes: ['profile', 'email'] // Ensure you request necessary scopes
+            scopes: ['profile', 'email']
+        },
+        PushNotifications: {
+            presentationOptions: ['badge', 'sound', 'alert'],
         }
     }
     // --- END OF PLUGIN CONFIG ---

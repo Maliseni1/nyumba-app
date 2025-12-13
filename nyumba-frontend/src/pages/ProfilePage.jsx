@@ -12,30 +12,21 @@ const ProfilePage = () => {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    const fetchProfile = useCallback(async () => {
-        setLoading(true);
-        try {
-            const { data } = await getUserProfile();
-            setProfile(data);
-        } catch (error) {
-            toast.error("Could not load your profile.");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
     useEffect(() => {
-        const initialFetch = () => {
-            if (!profile || sessionStorage.getItem('profileDataStale') === 'true') {
-                fetchProfile();
-                sessionStorage.removeItem('profileDataStale');
+        const fetchProfile = async () => {
+            setLoading(true);
+            try {
+                const { data } = await getUserProfile();
+                setProfile(data);
+            } catch (error) {
+                console.error('Profile fetch error:', error);
+                toast.error("Could not load your profile.");
+            } finally {
+                setLoading(false);
             }
         };
-        initialFetch();
-
-        window.addEventListener('focus', initialFetch);
-        return () => window.removeEventListener('focus', initialFetch);
-    }, [fetchProfile, profile]);
+        fetchProfile();
+    }, []);
 
     const handleDeleteListing = (deletedListingId) => {
         setProfile(prevProfile => ({
