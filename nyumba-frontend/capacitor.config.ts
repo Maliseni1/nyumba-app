@@ -9,10 +9,10 @@ const config: CapacitorConfig = {
         contentInset: 'automatic',
     },
     server: {
-        // For production, use your deployed backend URL
-        // For development, use localhost
-        url: process.env.VITE_API_BASE_URL || 'https://nyumba-api.onrender.com',
-        cleartext: false, // Only for production
+        // For native app, use the production backend URL
+        url: 'https://nyumba-api.onrender.com',
+        cleartext: false,
+        androidScheme: 'https'
     },
     
     // --- GOOGLE AUTH & PUSH NOTIFICATIONS CONFIG ---
