@@ -12,6 +12,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 
 import { useAuth } from './context/AuthContext';
 import { useTheme } from './context/ThemeContext';
+import { useAnalytics } from './hooks/useAnalytics';
 
 import PrivateRoute from './components/PrivateRoute';
 import AdminRoute from './components/AdminRoute';
@@ -53,6 +54,9 @@ const AppContent = () => {
   const { isAuthLoading } = useAuth();
   const { theme } = useTheme();
   const [isSplashVisible, setIsSplashVisible] = useState(false);
+
+  // Initialize Vercel Analytics
+  useAnalytics();
 
   useEffect(() => {
     // Splash disabled
