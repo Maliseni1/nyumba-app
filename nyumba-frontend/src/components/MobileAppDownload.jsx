@@ -3,8 +3,8 @@ import { FaApple, FaAndroid, FaDownload, FaQrcode } from 'react-icons/fa';
 
 const MobileAppDownload = () => {
   const downloadLinks = {
-    android: 'https://play.google.com/store/apps/details?id=com.nyumba.app',
-    ios: 'https://apps.apple.com/app/nyumba/id1234567890',
+    android: 'https://github.com/Maliseni1/nyumba-app/releases/download/v1.0.0/nyumba-v1.0.0-android.apk',
+    ios: 'https://github.com/Maliseni1/nyumba-app/releases',
   };
 
   return (
@@ -37,7 +37,7 @@ const MobileAppDownload = () => {
                 Android App
               </h3>
               <p className="text-subtle-text-color text-sm mb-3">
-                Available on Google Play Store
+                Download APK from GitHub Releases
               </p>
               <div className="flex items-center gap-2 text-accent-color font-semibold">
                 <FaDownload className="text-sm" />
@@ -64,14 +64,14 @@ const MobileAppDownload = () => {
                 iOS App
               </h3>
               <p className="text-subtle-text-color text-sm mb-3">
-                Available on Apple App Store
+                Coming Soon - TestFlight Beta Q1 2026
               </p>
-              <div className="flex items-center gap-2 text-accent-color font-semibold">
+              <div className="flex items-center gap-2 text-gray-400 font-semibold">
                 <FaDownload className="text-sm" />
-                Download Now
+                Coming Soon
               </div>
             </div>
-            <div className="text-accent-color text-2xl group-hover:translate-x-1 transition-transform">
+            <div className="text-gray-400 text-2xl group-hover:translate-x-1 transition-transform">
               →
             </div>
           </a>

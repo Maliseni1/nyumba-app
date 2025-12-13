@@ -3,8 +3,8 @@ import { FaApple, FaAndroid, FaDownload, FaStar, FaCheck } from 'react-icons/fa'
 
 const MobileAppPage = () => {
   const downloadLinks = {
-    android: 'https://play.google.com/store/apps/details?id=com.nyumba.app',
-    ios: 'https://apps.apple.com/app/nyumba/id1234567890',
+    android: 'https://github.com/Maliseni1/nyumba-app/releases/download/v1.0.0/nyumba-v1.0.0-android.apk',
+    ios: 'https://github.com/Maliseni1/nyumba-app/releases',
   };
 
   const testimonials = [
@@ -49,7 +49,7 @@ const MobileAppPage = () => {
               className="flex items-center justify-center gap-3 bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-lg transition-colors duration-300"
             >
               <FaAndroid className="text-2xl" />
-              Get on Google Play
+              Download APK (Android)
             </a>
             <a
               href={downloadLinks.ios}
@@ -58,7 +58,7 @@ const MobileAppPage = () => {
               className="flex items-center justify-center gap-3 bg-gray-800 hover:bg-gray-900 text-white font-bold py-4 px-8 rounded-lg transition-colors duration-300"
             >
               <FaApple className="text-2xl" />
-              Get on App Store
+              iOS Coming Soon
             </a>
           </div>
         </div>
@@ -166,7 +166,7 @@ const MobileAppPage = () => {
               </li>
               <li className="flex items-center gap-2">
                 <FaCheck className="text-accent-color" />
-                Size: ~45 MB
+                Size: ~9.9 MB (APK)
               </li>
               <li className="flex items-center gap-2">
                 <FaCheck className="text-accent-color" />
@@ -174,7 +174,11 @@ const MobileAppPage = () => {
               </li>
               <li className="flex items-center gap-2">
                 <FaCheck className="text-accent-color" />
-                Updated: December 2025
+                Download: GitHub Releases
+              </li>
+              <li className="flex items-center gap-2">
+                <FaCheck className="text-accent-color" />
+                Updated: December 13, 2025
               </li>
             </ul>
           </div>
@@ -191,15 +195,19 @@ const MobileAppPage = () => {
               </li>
               <li className="flex items-center gap-2">
                 <FaCheck className="text-accent-color" />
-                Size: ~52 MB
+                Size: Coming Soon
               </li>
               <li className="flex items-center gap-2">
                 <FaCheck className="text-accent-color" />
-                Version: 1.0.0
+                Version: 1.1.0 (Coming)
               </li>
               <li className="flex items-center gap-2">
                 <FaCheck className="text-accent-color" />
-                Updated: December 2025
+                Status: TestFlight Beta
+              </li>
+              <li className="flex items-center gap-2">
+                <FaCheck className="text-accent-color" />
+                Expected: Q1 2026
               </li>
             </ul>
           </div>
