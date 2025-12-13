@@ -8,6 +8,17 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    
+    // Signing configuration for release builds
+    signingConfigs {
+        release {
+            storeFile file("../nyumba-release.keystore")
+            storePassword "nyumba2025"
+            keyAlias "nyumba"
+            keyPassword "nyumba2025"
+        }
+    }
+    
     defaultConfig {
         applicationId "com.nyumba.app"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -25,6 +36,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
 }
