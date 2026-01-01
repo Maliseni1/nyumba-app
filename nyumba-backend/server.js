@@ -78,7 +78,10 @@ const io = new Server(server, {
             'http://localhost:5175',
             'http://localhost:5176',
             'http://localhost:3000',
-            'https://nyumba-app.vercel.app'
+            'https://nyumba-app.vercel.app',
+            'https://nyumba-api.onrender.com',
+            'capacitor://localhost',
+            'ionic://localhost'
         ],
         methods: ["GET", "POST"],
         credentials: true
@@ -92,6 +95,9 @@ const whitelist = [
     'http://localhost:5174',
     'https://nyumba-app.vercel.app',
     'https://nyumba-app-git-master-maliseni1.vercel.app',
+    'https://nyumba-api.onrender.com',
+    'capacitor://localhost',
+    'ionic://localhost',
     process.env.FRONTEND_URL
 ].filter(Boolean);
 const corsOptions = {

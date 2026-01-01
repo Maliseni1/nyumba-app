@@ -10,8 +10,10 @@ const config: CapacitorConfig = {
     },
     server: {
         // For native app, use the production backend URL
-        url: 'https://nyumba-api.onrender.com',
-        cleartext: false,
+        // For development, override this with: npx cap run android --external-ip <your-ip>
+        // Or set to: http://localhost:5000 for local development with cleartext: true
+        url: process.env.CAPACITOR_SERVER_URL || 'https://nyumba-api.onrender.com',
+        cleartext: process.env.CAPACITOR_CLEARTEXT === 'true' ? true : false,
         androidScheme: 'https'
     },
     

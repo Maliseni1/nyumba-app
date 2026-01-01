@@ -24,12 +24,12 @@ Nyumba is a rental property marketplace platform built with a **Node.js/Express 
 - **Maps**: Leaflet + react-leaflet for property location display
 
 ### Key Data Models
-- **User**: Role-based (tenant/landlord), subscription system, points/referral system, FCM tokens for push notifications
-- **Listing**: Property with location (2dsphere geo-index), amenities, video support, priority system, analytics
+- **User**: Role-based (tenant/landlord), subscription system (landlord_pro/tenant_premium), points/referral system, FCM tokens for push notifications
+- **Listing**: Property with location (2dsphere geo-index), amenities, video support, priority system (isPriority + priorityExpiresAt), analytics (views/inquiries/reviews)
 - **Conversation & Message**: Real-time messaging via Socket.io
-- **TenantPreference**: Auto-match listings to tenant criteria
-- **Reward**: Point-based reward system (cost defined in model, not hardcoded)
-- **PointsHistory**: Transaction log for all point changes
+- **TenantPreference**: Auto-match listings to tenant criteria (price, bedrooms, amenities, location)
+- **Reward**: Point-based reward system (dynamic costs stored in model, not hardcoded)
+- **PointsHistory**: Transaction log for all point changes (earn/redeem)
 
 ## Critical Developer Workflows
 
@@ -70,10 +70,11 @@ Frontend requires `.env.local` in `nyumba-frontend/` with:
 4. **Frontend Guards**: `PrivateRoute`, `AdminRoute`, `LandlordRoute`, `VerifiedLandlordRoute` components
 
 ### Points & Rewards System
-- **Earning Points**: Review listing (+10), complete profile (+5), referral (+25) via `handlePointsTransaction()` in `utils/pointsManager.js`
-- **Redeeming Points**: Dynamic costs stored in Reward model (not hardcoded) - pass `overridePoints` parameter
-- **PointsHistory Model**: All transactions logged for audit trail
-- When adding new point-earning actions: add to `POINTS_REASONS` object in pointsManager.js
+- **Earning Points**: Static values defined in `POINTS_REASONS` object in `utils/pointsManager.js` (review: +10, complete profile: +5, referral: +25)
+- **Redeeming Points**: Dynamic costs stored in Reward model (not hardcoded) - pass `overridePoints` parameter to `handlePointsTransaction()`
+- **PointsHistory Model**: All transactions logged for audit trail with reason descriptions
+- When adding new point-earning actions: add to `POINTS_REASONS` object in `pointsManager.js`
+- Use `handlePointsTransaction(userId, reasonKey, entityId?, overridePoints?)` for all point operations
 
 ### Real-Time Messaging (Socket.io)
 1. **Server Setup**: `io` instance available via `app.get('io')` in controllers
@@ -187,11 +188,13 @@ npx cap open android
 
 ## Common Debugging Tips
 
-1. **CORS Issues**: Check whitelist in `server.js` - add new frontend URLs to both Express CORS and Socket.io origins
-2. **Auth Token Missing**: Verify `localStorage.getItem('user')` exists and token is valid JWT
-3. **Socket Connection Fails**: Ensure `VITE_API_BASE_URL` is set and matches Socket.io server origin
-4. **MongoDB Connection**: Check `MONGO_URI` format and network access in `.env`
-5. **Firebase Notification Fails**: Verify `serviceAccountKey.json` exists in `config/` and has valid credentials
-6. **File Upload Issues**: Check Cloudinary credentials and multer config in `config/multer.js`
-7. **Android Build Issues**: Run `npx cap sync` after dependency changes; verify Android SDK version in `android/variables.gradle`
-8. **Capacitor Plugin Crashes**: Check plugin versions match Capacitor core version (currently v7.4.4)
+1. **CORS Issues**: Check whitelist in `server.js` - add new frontend URLs to both Express CORS and Socket.io origins. **Critical for mobile**: Include `capacitor://localhost` and `ionic://localhost`
+2. **Mobile App Won't Load Content**: Verify backend CORS whitelist includes `https://nyumba-api.onrender.com`, `capacitor://localhost`, and `ionic://localhost`. Check `android/app/src/main/res/xml/network_security_config.xml` exists and is referenced in AndroidManifest.xml
+3. **Auth Token Missing**: Verify `localStorage.getItem('user')` exists and token is valid JWT
+4. **Socket Connection Fails**: Ensure `VITE_API_BASE_URL` is set and matches Socket.io server origin
+5. **MongoDB Connection**: Check `MONGO_URI` format and network access in `.env`
+6. **Firebase Notification Fails**: Verify `serviceAccountKey.json` exists in `config/` and has valid credentials
+7. **File Upload Issues**: Check Cloudinary credentials and multer config in `config/multer.js`
+8. **Android Build Issues**: Run `npx cap sync` after dependency changes; verify Android SDK version in `android/variables.gradle`
+9. **Capacitor Plugin Crashes**: Check plugin versions match Capacitor core version (currently v7.4.4)
+10. **Mobile Network Issues**: For production, backend must use HTTPS (not HTTP). For development with `localhost`, set `CAPACITOR_CLEARTEXT=true` in capacitor.config.ts
