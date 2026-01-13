@@ -4,6 +4,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* --- MOBILE VIEWPORT FIX --- */
+/* Ensure html and body fill the entire viewport on mobile devices */
+html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 /* --- 1. LIGHT MODE (DEFAULT) --- */
 /* These are the colors for your new "colorful" light theme */
 :root {
@@ -35,6 +51,10 @@ body {
   overflow-x: hidden;
   position: relative;
   transition: background-color 0.3s ease, color 0.3s ease; /* 3. Add smooth transition */
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* Aurora background effect */

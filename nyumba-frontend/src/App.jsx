@@ -75,10 +75,10 @@ const AppContent = () => {
 
   return (
     <>
-      <div className="flex flex-col min-h-screen bg-bg-color transition-colors duration-300">
+      <div className="flex flex-col h-screen w-screen bg-bg-color transition-colors duration-300 overflow-hidden">
         <Navbar />
         <PageLoader />
-        <main className="container mx-auto px-4 py-4 flex-grow md:px-6 lg:px-8">
+        <main className="container mx-auto px-4 py-4 flex-grow overflow-auto md:px-6 lg:px-8">
           <ErrorBoundary>
             <Routes>
               {/* Public Routes */}

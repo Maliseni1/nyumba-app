@@ -42,6 +42,42 @@ npx cap add android
 # This creates the android/ folder
 ```
 
+## Critical CORS & Network Configuration
+
+### Backend CORS Setup (MUST DO)
+The mobile app cannot load content without proper CORS configuration. Verify your backend `server.js` includes these mobile origins:
+
+```javascript
+const whitelist = [
+    'https://nyumba-api.onrender.com',  // Your backend domain
+    'capacitor://localhost',             // Capacitor protocol
+    'ionic://localhost',                 // Ionic framework protocol
+    // ... other domains
+].filter(Boolean);
+
+const io = new Server(server, {
+    cors: {
+        origin: [
+            'https://nyumba-api.onrender.com',
+            'capacitor://localhost',
+            'ionic://localhost',
+            // ... other origins
+        ],
+        credentials: true
+    }
+});
+```
+
+**If CORS is missing, all API requests from the mobile app will fail with "blocked by CORS policy" errors.**
+
+### Android Network Security
+The Android app requires a network security configuration file (`network_security_config.xml`). This file:
+- Enforces HTTPS for production backend
+- Allows localhost cleartext for development
+- Rejects non-HTTPS traffic for security
+
+See `nyumba-frontend/android/app/src/main/res/xml/network_security_config.xml`.
+
 ## Android Build Workflow
 
 ### Step 1: Build Web Assets
