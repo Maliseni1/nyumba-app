@@ -2,13 +2,6 @@
 
 Nyumba is a modern rental property marketplace connecting tenants and landlords across Africa. Find your perfect home or manage your properties efficiently with our feature-rich mobile and web application.
 
-## 📱 Download the App
-
-### Mobile Apps (v1.0.0)
-- **Android**: [Google Play Store](https://play.google.com/store/apps/details?id=com.nyumba.app)
-- **iOS**: [Apple App Store](https://apps.apple.com/app/nyumba/id123456789)
-- **Web**: [https://nyumba.com](https://nyumba.com)
-
 ### Minimum Requirements
 - Android 8.0+
 - iOS 14.0+
