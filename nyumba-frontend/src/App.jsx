@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -148,6 +149,7 @@ const AppContent = () => {
         pauseOnHover
         theme="colored"
       />
+      <SpeedInsights />
     </>
   );
 };
