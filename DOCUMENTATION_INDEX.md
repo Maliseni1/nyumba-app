@@ -1,22 +1,20 @@
-# 📚 Nyumba App v1.0.0 - Documentation Index
+# Nyumba App Documentation
 
-**Version**: 1.0.0
-**Release Date**: December 13, 2025
-**Status**: ✅ Production Ready
+Use this index to find setup, architecture, operations, and release documentation.
 
----
+## Start here
 
-## 🚀 Quick Start Guide
-
-**New to Nyumba?** Start here:
-
-1. **[README.md](./README.md)** - Project overview and setup (5 min read)
-2. **[RELEASE_SUMMARY.md](./RELEASE_SUMMARY.md)** - What was built and released (10 min read)
-3. **[APP_RELEASE_GUIDE.md](./APP_RELEASE_GUIDE.md)** - How to submit to app stores (30 min read)
+| Document | Purpose |
+|---|---|
+| [README](./README.md) | Project overview, features, setup, scripts, and API summary |
+| [Architecture](./ARCHITECTURE.md) | System boundaries, data model, authentication, and integrations |
+| [Contributing](./CONTRIBUTING.md) | Development workflow and pull request expectations |
+| [Security](./SECURITY.md) | Vulnerability reporting and secret-handling policy |
+| [Deployment](./DEPLOYMENT.md) | Production deployment instructions |
 
 ---
 
-## 📖 All Documentation Files
+## Existing release and setup guides
 
 ### Core Documentation
 | Document | Purpose | Read Time |
