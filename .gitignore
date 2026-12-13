@@ -6,5 +6,8 @@
 # Environment files
 .env
 .env.*
+!/.env.example
 /nyumba-frontend/.env.*
+!/nyumba-frontend/.env.example
 /nyumba-backend/.env.*
+!/nyumba-backend/.env.example
