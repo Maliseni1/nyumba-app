@@ -61,6 +61,12 @@ const sendPushNotification = async (recipientId, senderName, messageText, conver
     }
 };
 
+// Returns the conversation only if the user takes part in it, otherwise null
+const findOwnConversation = async (conversationId, userId) => {
+    if (!mongoose.isValidObjectId(conversationId)) return null;
+    return Conversation.findOne({ _id: conversationId, participants: userId });
+};
+
 // --- getConversations (unchanged) ---
 const getConversations = asyncHandler(async (req, res) => {
     const userId = new mongoose.Types.ObjectId(req.user._id);
@@ -109,13 +115,18 @@ const getConversations = asyncHandler(async (req, res) => {
 // --- getMessages (unchanged) ---
 const getMessages = asyncHandler(async (req, res) => {
     const { conversationId } = req.params;
+    const conversation = await findOwnConversation(conversationId, req.user._id);
+    if (!conversation) { res.status(404); throw new Error("Conversation not found"); }
+
     const messages = await Message.find({ conversationId }).populate("sender", "name profilePicture").sort({ createdAt: 1 });
     res.status(200).json(messages);
 });
 
 // --- createConversation (unchanged) ---
 const createConversation = asyncHandler(async (req, res) => {
-    const { receiverId, listingId } = req.body;
+    const { listingId } = req.body;
+    // Older clients send recipientId; accept both for one release
+    const receiverId = req.body.receiverId || req.body.recipientId;
     const senderId = req.user._id;
 
     if (!receiverId) { res.status(400); throw new Error("Receiver ID is required"); }
@@ -147,7 +158,7 @@ const sendMessage = asyncHandler(async (req, res) => {
 
     if (!message) { res.status(400); throw new Error("Message text is required"); }
 
-    const conversation = await Conversation.findById(conversationId);
+    const conversation = await findOwnConversation(conversationId, senderId);
     if (!conversation) { res.status(404); throw new Error("Conversation not found"); }
 
     const newMessage = await Message.create({ conversationId, sender: senderId, message: message, readBy: [senderId] });
@@ -186,6 +197,9 @@ const sendMessage = asyncHandler(async (req, res) => {
 const markAsRead = asyncHandler(async (req, res) => {
     const { id: conversationId } = req.params;
     const userId = req.user._id;
+    const conversation = await findOwnConversation(conversationId, userId);
+    if (!conversation) { res.status(404); throw new Error("Conversation not found"); }
+
     await Message.updateMany(
         { conversationId: conversationId, sender: { $ne: userId } },
         { $addToSet: { readBy: userId } }

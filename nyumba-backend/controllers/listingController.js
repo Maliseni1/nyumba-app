@@ -3,6 +3,7 @@ const { Listing } = require('../models/listingModel');
 const User = require('../models/userModel');
 const TenantPreference = require('../models/tenantPreferenceModel');
 const sendEmail = require('../utils/sendEmail');
+const escapeHtml = require('../utils/escapeHtml');
 const geocoder = require('../utils/geocoder');
 const fs = require('fs');
 const path = require('path');
@@ -59,12 +60,12 @@ const findAndNotifyMatches = async (listing) => {
                 const listingUrl = `${process.env.FRONTEND_URL}/listing/${listing._id}`;
                 const message = `
                     <h1>New Property Match!</h1>
-                    <p>Hi ${pref.user.name},</p>
+                    <p>Hi ${escapeHtml(pref.user.name)},</p>
                     <p>A new property that matches your preferences has just been listed on Nyumba:</p>
                     <div style="border: 1px solid #ddd; padding: 15px; border-radius: 5px;">
-                        <h3>${listing.title}</h3>
+                        <h3>${escapeHtml(listing.title)}</h3>
                         <p><strong>Price:</strong> K${listing.price.toLocaleString()}</p>
-                        <p><strong>Location:</strong> ${listing.location.address}</p>
+                        <p><strong>Location:</strong> ${escapeHtml(listing.location.address)}</p>
                         <p><strong>Beds:</strong> ${listing.bedrooms} | <strong>Baths:</strong> ${listing.bathrooms}</p>
                     </div>
                     <br>
@@ -72,15 +73,14 @@ const findAndNotifyMatches = async (listing) => {
                         View Listing
                     </a>
                 `;
-                try {
-                    sendEmail({
-                        email: pref.user.email,
-                        subject: `New Match Found: ${listing.title}`,
-                        html: message,
-                    });
-                } catch (emailError) {
+                // Not awaited, so a rejection must be handled here or it would crash the process
+                sendEmail({
+                    email: pref.user.email,
+                    subject: `New Match Found: ${listing.title}`,
+                    html: message,
+                }).catch((emailError) => {
                     console.error(`Failed to send match email to ${pref.user.email}:`, emailError);
-                }
+                });
             }
         }
     } catch (error) {
@@ -255,8 +255,8 @@ const getListingById = asyncHandler(async (req, res) => {
     }
 
     if (!isOwner) {
-        listing.analytics.views = (listing.analytics.views || 0) + 1;
-        await listing.save();
+        await Listing.updateOne({ _id: listing._id }, { $inc: { 'analytics.views': 1 } });
+        listing.analytics.views = (listing.analytics.views || 0) + 1; // Keep the response in step
     }
     
     res.json(listing);

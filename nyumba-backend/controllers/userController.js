@@ -6,12 +6,23 @@ const Message = require('../models/messageModel');
 const TenantPreference = require('../models/tenantPreferenceModel');
 const generateToken = require('../utils/generateToken');
 const sendEmail = require('../utils/sendEmail');
+const escapeHtml = require('../utils/escapeHtml');
 const { OAuth2Client } = require('google-auth-library');
 const crypto = require('crypto');
 const { handlePointsTransaction, POINTS_REASONS } = require('../utils/pointsManager');
 const PointsHistory = require('../models/pointsHistoryModel');
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// Reject non-string values, so objects like {"$ne": null} never reach a query
+const requireStrings = (res, fields) => {
+    for (const [name, value] of Object.entries(fields)) {
+        if (typeof value !== 'string') {
+            res.status(400);
+            throw new Error(`Please provide a valid ${name}.`);
+        }
+    }
+};
 
 // --- sendVerificationEmail (unchanged) ---
 const sendVerificationEmail = async (user, res) => {
@@ -45,7 +56,8 @@ const sendVerificationEmail = async (user, res) => {
 // --- registerUser (unchanged) ---
 const registerUser = asyncHandler(async (req, res) => {
     const { name, email, password, whatsappNumber, role, referralCode } = req.body;
-    
+    requireStrings(res, { email, password });
+
     let userExists = await User.findOne({ email });
 
     if (userExists && !userExists.isEmailVerified) {
@@ -109,6 +121,7 @@ const registerUser = asyncHandler(async (req, res) => {
 // --- loginUser (unchanged) ---
 const loginUser = asyncHandler(async (req, res) => {
     const { email, password } = req.body;
+    requireStrings(res, { email, password });
     const user = await User.findOne({ email });
 
     if (user && user.isBanned) {
@@ -221,7 +234,9 @@ const googleLogin = asyncHandler(async (req, res) => {
 
 // --- forgotPassword (unchanged) ---
 const forgotPassword = asyncHandler(async (req, res) => {
-    const user = await User.findOne({ email: req.body.email });
+    const { email } = req.body;
+    requireStrings(res, { email });
+    const user = await User.findOne({ email });
     if (!user) {
         res.status(404);
         throw new Error('There is no user with that email');
@@ -252,6 +267,10 @@ const resetPassword = asyncHandler(async (req, res) => {
     if (!user) {
         res.status(400);
         throw new Error('Invalid or expired token');
+    }
+    if (user.isBanned) {
+        res.status(403);
+        throw new Error('Your account has been suspended by an administrator.');
     }
     user.password = req.body.password;
     user.resetPasswordToken = undefined;
@@ -605,6 +624,10 @@ const verifyEmail = asyncHandler(async (req, res) => {
         res.status(400);
         throw new Error('Invalid or expired verification token.');
     }
+    if (user.isBanned) {
+        res.status(403);
+        throw new Error('Your account has been suspended by an administrator.');
+    }
 
     user.isEmailVerified = true;
     user.emailVerificationToken = undefined;
@@ -637,7 +660,8 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
         res.status(400);
         throw new Error('Please provide an email address.');
     }
-    
+    requireStrings(res, { email });
+
     const user = await User.findOne({ email });
     if (!user) {
         res.status(404);
@@ -680,12 +704,12 @@ const sendPremiumSupportTicket = asyncHandler(async (req, res) => {
 
     const emailSubject = `[Premium Support Ticket - ${userType}] ${subject}`;
     const emailHtml = `
-        <p><strong>From:</strong> ${userName} (${userEmail})</p>
+        <p><strong>From:</strong> ${escapeHtml(userName)} (${escapeHtml(userEmail)})</p>
         <p><strong>User ID:</strong> ${user._id}</p>
-        <p><strong>Subscription Type:</strong> ${userType}</p>
+        <p><strong>Subscription Type:</strong> ${escapeHtml(userType)}</p>
         <hr>
         <h3>Message:</h3>
-        <p>${message.replace(/\n/g, '<br>')}</p>
+        <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
     `;
 
     try {

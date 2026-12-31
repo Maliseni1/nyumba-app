@@ -23,6 +23,7 @@ import 'react-confirm-alert/src/react-confirm-alert.css';
 import StarRating from '../components/StarRating';
 import ListingReviews from '../components/ListingReviews';
 import AdSlot from '../components/AdSlot';
+import { PAYMENTS_ENABLED } from '../config/payments';
 
 // --- 2. ADD AMENITY ICON MAP ---
 const amenityIcons = {
@@ -103,8 +104,8 @@ const ListingDetailPage = () => {
             return navigate('/login', { state: { redirectTo: `/listing/${id}` } });
         }
         try {
-            const { data } = await getOrCreateConversation({ recipientId: listing.owner._id, listingId: id });
-            navigate('/messages', { state: { conversationId: data.conversation._id } });
+            const { data } = await getOrCreateConversation({ receiverId: listing.owner._id, listingId: id });
+            navigate('/messages', { state: { conversationId: data._id } });
         } catch (error) {
             toast.error(error.response?.data?.message || 'Could not start chat.');
         }
@@ -311,7 +312,7 @@ const ListingDetailPage = () => {
                     ) : (
                         listing.owner ? (
                             <div className="mt-8 pt-6 border-t border-border-color">
-                                <h2 className="text-2xl font-bold text-text-color mb-4">Book This Property</h2>
+                                <h2 className="text-2xl font-bold text-text-color mb-4">{PAYMENTS_ENABLED ? 'Book This Property' : 'Contact Landlord'}</h2>
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6">
                                     <img src={listing.owner.profilePicture} alt={listing.owner.name} className="w-16 h-16 rounded-full object-cover" />
                                     <div className="flex-1">
@@ -320,12 +321,14 @@ const ListingDetailPage = () => {
                                     </div>
                                 </div>
                                 <div className="flex flex-col sm:flex-row gap-4">
-                                    <button 
-                                        onClick={handleBookNow}
-                                        className="flex-1 inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
-                                    >
-                                        <FaCreditCard /> Book Now with Base Pay
-                                    </button>
+                                    {PAYMENTS_ENABLED && (
+                                        <button 
+                                            onClick={handleBookNow}
+                                            className="flex-1 inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                                        >
+                                            <FaCreditCard /> Book Now with Base Pay
+                                        </button>
+                                    )}
                                     <button 
                                         onClick={handleStartChat} 
                                         className="inline-flex items-center justify-center gap-2 bg-accent-color text-white px-6 py-3 rounded-lg hover:bg-accent-hover-color transition-colors"

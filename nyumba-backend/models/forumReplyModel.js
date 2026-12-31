@@ -35,9 +35,9 @@ forumReplySchema.post('save', async function(doc) {
 });
 
 // Update post reply count when a reply is removed
-forumReplySchema.post('remove', async function(doc) {
+forumReplySchema.post('deleteOne', { document: true, query: false }, async function() {
     try {
-        await mongoose.model('ForumPost').findByIdAndUpdate(doc.post, {
+        await mongoose.model('ForumPost').findByIdAndUpdate(this.post, {
             $inc: { replyCount: -1 }
         });
     } catch (error) {

@@ -1,6 +1,6 @@
 const asyncHandler = require('express-async-handler');
 const Review = require('../models/reviewModel');
-const Listing = require('../models/listingModel');
+const { Listing } = require('../models/listingModel');
 const User = require('../models/userModel');
 // --- 1. IMPORT THE NEW POINTS MANAGER ---
 const { handlePointsTransaction } = require('../utils/pointsManager');

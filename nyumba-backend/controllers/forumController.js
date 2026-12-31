@@ -112,11 +112,10 @@ const deletePost = asyncHandler(async (req, res) => {
         throw new Error('Not authorized to delete this post');
     }
 
-    // Delete all replies associated with the post first
+    // Document deleteOne() triggers the post-delete hook that updates postCount.
+    // Delete the post first, so a failure never leaves a post without its replies.
+    await post.deleteOne();
     await ForumReply.deleteMany({ post: postId });
-    
-    // Use .remove() to trigger the post-remove hook
-    await post.remove(); 
 
     res.json({ message: 'Post and all replies removed' });
 });
@@ -177,8 +176,8 @@ const deleteReply = asyncHandler(async (req, res) => {
         throw new Error('Not authorized to delete this reply');
     }
 
-    // Use .remove() to trigger the post-remove hook
-    await reply.remove();
+    // Document deleteOne() triggers the post-delete hook that updates replyCount
+    await reply.deleteOne();
 
     res.json({ message: 'Reply removed' });
 });
