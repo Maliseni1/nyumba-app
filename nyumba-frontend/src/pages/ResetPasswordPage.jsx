@@ -7,7 +7,7 @@ const ResetPasswordPage = () => {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [loading, setLoading] = useState(false);
-    const { resettoken } = useParams();
+    const { token } = useParams();
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -19,7 +19,7 @@ const ResetPasswordPage = () => {
         setLoading(true);
 
         try {
-            const { data } = await resetPassword(resettoken, { password });
+            const { data } = await resetPassword(token, password);
             toast.success('Password reset successfully! Logging you in...');
 
             localStorage.setItem('user', JSON.stringify(data));

@@ -44,9 +44,9 @@ forumPostSchema.post('save', async function(doc) {
 });
 
 // Update category post count when a post is removed
-forumPostSchema.post('remove', async function(doc) {
+forumPostSchema.post('deleteOne', { document: true, query: false }, async function() {
     try {
-        await mongoose.model('ForumCategory').findByIdAndUpdate(doc.category, {
+        await mongoose.model('ForumCategory').findByIdAndUpdate(this.category, {
             $inc: { postCount: -1 }
         });
     } catch (error) {

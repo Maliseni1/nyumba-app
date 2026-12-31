@@ -41,7 +41,9 @@ export const AuthContextProvider = ({ children }) => {
             if (storedUser) {
                 try {
                     const { data } = await getUserProfile(); 
-                    setAuthUser(data);
+                    // The profile response has no token; keep the stored one so later
+                    // writes of authUser to localStorage don't log the user out
+                    setAuthUser({ ...data, token: storedUser.token });
                 } catch (error) {
                     console.error("Auth verification failed, logging out.", error);
                     localStorage.removeItem("user");
@@ -68,7 +70,7 @@ export const AuthContextProvider = ({ children }) => {
             const baseUrl = socketUrl.replace('/api', '');
 
             const newSocket = io(baseUrl, {
-                query: { userId: authUser._id },
+                auth: { token: authUser.token },
                 transports: ['websocket', 'polling']
             });
             setSocket(newSocket);

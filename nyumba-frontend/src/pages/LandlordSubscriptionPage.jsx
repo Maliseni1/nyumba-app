@@ -5,6 +5,7 @@ import PaymentModal from '../components/PaymentModal';
 import PaymentConfirmation from '../components/PaymentConfirmation';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { PAYMENTS_ENABLED, PAYMENTS_DISABLED_MESSAGE } from '../config/payments';
 
 const LandlordSubscriptionPage = () => {
     const [selectedPlan, setSelectedPlan] = useState('monthly');
@@ -223,12 +224,13 @@ const LandlordSubscriptionPage = () => {
                 <div className="text-center mt-12">
                     <button
                         onClick={() => handleSubscribe(subscriptionPlans[selectedPlan])}
-                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-12 rounded-xl text-xl transition-all duration-300 transform hover:scale-105 shadow-2xl"
+                        disabled={!PAYMENTS_ENABLED}
+                        className="disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-12 rounded-xl text-xl transition-all duration-300 transform hover:scale-105 shadow-2xl"
                     >
                         Subscribe to {subscriptionPlans[selectedPlan].name}
                     </button>
                     <p className="text-subtle-text-color mt-4">
-                        Secure payment powered by Base Pay • Cancel anytime
+                        {PAYMENTS_ENABLED ? 'Secure payment powered by Base Pay • Cancel anytime' : PAYMENTS_DISABLED_MESSAGE}
                     </p>
                 </div>
             </div>

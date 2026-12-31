@@ -1,7 +1,6 @@
 const asyncHandler = require('express-async-handler');
 const Payment = require('../models/paymentModel');
-const Listing = require('../models/listingModel');
-const User = require('../models/userModel');
+const { Listing } = require('../models/listingModel');
 
 // @desc    Create a payment record
 // @route   POST /api/payments
@@ -67,44 +66,10 @@ const createPaymentRecord = asyncHandler(async (req, res) => {
 // @desc    Validate a payment transaction
 // @route   POST /api/payments/validate
 // @access  Private
+// Disabled until transactions are really verified on-chain
 const validatePayment = asyncHandler(async (req, res) => {
-    // ... (function is unchanged)
-    const { transactionHash, paymentId } = req.body;
-    if (!transactionHash) { /* ... */ }
-    let payment;
-    if (paymentId) { payment = await Payment.findById(paymentId); }
-    else { payment = await Payment.findOne({ transactionHash }); }
-    if (!payment) { /* ... */ }
-    if (payment.user.toString() !== req.user._id.toString()) { /* ... */ }
-    if (!payment.transactionHash && transactionHash) { /* ... */ }
-    
-    const isValid = await validateTransactionOnBlockchain(transactionHash);
-
-    if (isValid) {
-        payment.status = 'completed';
-        payment.completedAt = new Date();
-        await payment.save();
-
-        // --- 3. NEW: Activate subscription if this was a subscription payment ---
-        if (payment.paymentType === 'subscription') {
-            await activateSubscription(payment.user, payment.metadata?.subscriptionType);
-        }
-        // --- END OF NEW LOGIC ---
-
-        res.json({
-            success: true,
-            message: 'Payment validated successfully',
-            payment: { /* ... */ }
-        });
-    } else {
-        payment.status = 'failed';
-        await payment.save();
-        res.status(400).json({
-            success: false,
-            message: 'Payment validation failed',
-            payment: { /* ... */ }
-        });
-    }
+    res.status(503);
+    throw new Error('Payment validation is temporarily unavailable.');
 });
 
 // @desc    Get payment status by transaction hash
@@ -166,109 +131,11 @@ const getPaymentHistory = asyncHandler(async (req, res) => {
 // @desc    Handle Base Pay webhooks
 // @route   POST /api/payments/webhook
 // @access  Public
+// Disabled until webhook signatures are verified
 const handleWebhook = asyncHandler(async (req, res) => {
-    // ... (function is unchanged)
-    const { event, data } = req.body;
-    console.log('Received webhook:', { event, data });
-    try {
-        switch (event) {
-            case 'payment.completed':
-                await handlePaymentCompleted(data);
-                break;
-            case 'payment.failed':
-                await handlePaymentFailed(data);
-                break;
-            case 'payment.pending':
-                await handlePaymentPending(data);
-                break;
-            default:
-                console.log('Unhandled webhook event:', event);
-        }
-        res.status(200).json({ success: true, message: 'Webhook processed successfully' });
-    } catch (error) {
-        console.error('Webhook processing error:', error);
-        res.status(500).json({ success: false, message: 'Webhook processing failed' });
-    }
+    res.status(503);
+    throw new Error('Payment webhooks are temporarily unavailable.');
 });
-
-// Helper function to simulate blockchain transaction validation
-const validateTransactionOnBlockchain = async (transactionHash) => {
-    // ... (function is unchanged)
-    console.log(`Validating transaction: ${transactionHash}`);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    return true;
-};
-
-// --- 4. THIS FUNCTION IS UPDATED ---
-const handlePaymentCompleted = async (data) => {
-    const { transactionHash, metadata } = data; // Get metadata from webhook
-    
-    const payment = await Payment.findOne({ transactionHash });
-    if (payment && payment.status !== 'completed') {
-        payment.status = 'completed';
-        payment.completedAt = new Date();
-        await payment.save();
-        
-        console.log(`Payment completed: ${payment._id}`);
-
-        // --- NEW: Activate subscription ---
-        // We use the metadata from the webhook OR the payment record
-        const subType = metadata?.subscriptionType || payment.metadata?.subscriptionType;
-        if (payment.paymentType === 'subscription' && subType) {
-            await activateSubscription(payment.user, subType);
-        }
-    }
-};
-
-// --- 5. NEW HELPER FUNCTION ---
-const activateSubscription = async (userId, subscriptionType) => {
-    try {
-        const user = await User.findById(userId);
-        if (!user) {
-            console.error(`User not found for subscription activation: ${userId}`);
-            return;
-        }
-
-        user.subscriptionStatus = 'active';
-        user.subscriptionType = subscriptionType; // 'landlord_pro' or 'tenant_premium'
-        
-        // If it's a landlord_pro, also set their verification to pending
-        if (subscriptionType === 'landlord_pro') {
-            user.verificationStatus = 'pending';
-        }
-        
-        await user.save();
-        console.log(`Subscription activated for user ${userId}: ${subscriptionType}`);
-
-    } catch (error) {
-        console.error(`Failed to activate subscription for user ${userId}:`, error);
-    }
-};
-
-// Helper function to handle failed payments
-const handlePaymentFailed = async (data) => {
-    // ... (function is unchanged)
-    const { transactionHash, reason } = data;
-    const payment = await Payment.findOne({ transactionHash });
-    if (payment) {
-        payment.status = 'failed';
-        payment.failureReason = reason;
-        await payment.save();
-        console.log(`Payment failed: ${payment._id}, Reason: ${reason}`);
-    }
-};
-
-// Helper function to handle pending payments
-const handlePaymentPending = async (data) => {
-    // ... (function is unchanged)
-    const { transactionHash } = data;
-    const payment = await Payment.findOne({ transactionHash });
-    if (payment) {
-        payment.status = 'pending';
-        await payment.save();
-        console.log(`Payment pending: ${payment._id}`);
-    }
-};
 
 module.exports = {
     createPaymentRecord,

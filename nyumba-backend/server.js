@@ -7,6 +7,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
 const cron = require('node-cron');
+const jwt = require('jsonwebtoken');
 // --- 1. IMPORT FIREBASE ADMIN ---
 const admin = require('firebase-admin');
 
@@ -20,17 +21,23 @@ const Message = require('./models/messageModel');
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 // --- 2. INITIALIZE FIREBASE ---
-try {
-    const serviceAccount = require('./config/serviceAccountKey.json');
-    admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
-    });
-    console.log('Firebase Admin SDK initialized successfully.');
-} catch (error) {
-    console.error('CRITICAL ERROR: Failed to initialize Firebase Admin SDK.');
-    console.error('Make sure ./config/serviceAccountKey.json exists and is valid.');
-    console.error(error.message);
-    // We don't exit the process, but push notifications will fail
+// FIREBASE_SERVICE_ACCOUNT holds the service account JSON, either raw or base64-encoded.
+const firebaseCredentials = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
+if (!firebaseCredentials) {
+    console.warn('FIREBASE_SERVICE_ACCOUNT is not set. Push notifications are disabled.');
+} else {
+    try {
+        const json = firebaseCredentials.startsWith('{')
+            ? firebaseCredentials
+            : Buffer.from(firebaseCredentials, 'base64').toString('utf8');
+        admin.initializeApp({
+            credential: admin.credential.cert(JSON.parse(json))
+        });
+        console.log('Firebase Admin SDK initialized successfully.');
+    } catch (error) {
+        // Don't log the error itself: JSON parse errors can quote part of the credential
+        console.error('Failed to initialize Firebase Admin SDK: FIREBASE_SERVICE_ACCOUNT is not valid. Push notifications are disabled.');
+    }
 }
 // --- END OF FIREBASE INIT ---
 
@@ -78,6 +85,7 @@ const io = new Server(server, {
             'http://localhost:5175',
             'http://localhost:5176',
             'http://localhost:3000',
+            'https://nyumba.chizalabs.com',
             'https://nyumba-app.vercel.app',
             'https://nyumba-api.onrender.com',
             'capacitor://localhost',
@@ -93,6 +101,7 @@ const io = new Server(server, {
 const whitelist = [
     'http://localhost:5173',
     'http://localhost:5174',
+    'https://nyumba.chizalabs.com',
     'https://nyumba-app.vercel.app',
     'https://nyumba-app-git-master-maliseni1.vercel.app',
     'https://nyumba-api.onrender.com',
@@ -139,18 +148,28 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-io.on('connection', (socket) => {
-    // ... (socket logic unchanged)
-    const userId = socket.handshake.query.userId;
-    if (userId && userId !== "undefined") {
-        userSocketMap[userId] = socket.id;
+// Identify sockets by their verified JWT only, never by a client-supplied userId
+io.use(async (socket, next) => {
+    try {
+        const decoded = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET);
+        const user = await User.findById(decoded.id).select('isBanned');
+        if (!user || user.isBanned) {
+            return next(new Error('Not authorized'));
+        }
+        socket.data.userId = user._id.toString();
+        next();
+    } catch (error) {
+        next(new Error('Not authorized'));
     }
+});
+
+io.on('connection', (socket) => {
+    const { userId } = socket.data;
+    userSocketMap[userId] = socket.id;
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
     socket.on('disconnect', () => {
-        if (userId && userId !== "undefined") {
-            delete userSocketMap[userId];
-        }
+        delete userSocketMap[userId];
         io.emit("getOnlineUsers", Object.keys(userSocketMap));
     });
 });

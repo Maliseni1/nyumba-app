@@ -13,7 +13,7 @@ const ForgotPasswordPage = () => {
         setLoading(true);
         setMessage('');
         try {
-            await forgotPassword({ email });
+            await forgotPassword(email);
             toast.success('Password reset email sent! Please check your inbox.');
             setMessage('An email has been sent to you. Please check your inbox (and spam folder).');
         } catch (error) {

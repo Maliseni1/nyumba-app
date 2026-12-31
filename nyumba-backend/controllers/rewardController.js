@@ -1,7 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const Reward = require('../models/rewardModel');
 const User = require('../models/userModel');
-const Listing = require('../models/listingModel');
+const { Listing } = require('../models/listingModel');
 const { handlePointsTransaction, POINTS_REASONS } = require('../utils/pointsManager');
 const mongoose = require('mongoose'); // Import mongoose
 

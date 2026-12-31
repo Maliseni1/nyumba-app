@@ -5,6 +5,7 @@ import paymentService from '../services/paymentService';
 import { toast } from 'react-toastify';
 // --- 1. IMPORT THEME HOOK ---
 import { useTheme } from '../context/ThemeContext';
+import { PAYMENTS_ENABLED, PAYMENTS_DISABLED_MESSAGE } from '../config/payments';
 
 const PaymentModal = ({ 
   isOpen, 
@@ -118,21 +119,25 @@ const PaymentModal = ({
 
             {/* Payment Button */}
             <div className="space-y-4">
-              <PaymentButton
-                amount={currentAmount}
-                recipientAddress={RECIPIENT_ADDRESS}
-                currency="USDC"
-                onSuccess={handlePaymentSuccess}
-                onError={handlePaymentError}
-                payerInfo={payerInfo}
-                // --- 5. SET DYNAMIC THEME ---
-                colorScheme={theme} 
-                className="w-full"
-                // This blue button is a brand color, so it's fine to leave
-                // For a fully themed button, remove className and just use colorScheme
-                // For now, we'll keep your custom blue:
-                // className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-colors"
-              />
+              {PAYMENTS_ENABLED ? (
+                <PaymentButton
+                  amount={currentAmount}
+                  recipientAddress={RECIPIENT_ADDRESS}
+                  currency="USDC"
+                  onSuccess={handlePaymentSuccess}
+                  onError={handlePaymentError}
+                  payerInfo={payerInfo}
+                  // --- 5. SET DYNAMIC THEME ---
+                  colorScheme={theme} 
+                  className="w-full"
+                  // This blue button is a brand color, so it's fine to leave
+                  // For a fully themed button, remove className and just use colorScheme
+                  // For now, we'll keep your custom blue:
+                  // className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-colors"
+                />
+              ) : (
+                <p className="text-center text-subtle-text-color">{PAYMENTS_DISABLED_MESSAGE}</p>
+              )}
             </div>
           </div>
         </div>
@@ -294,17 +299,21 @@ const PaymentModal = ({
 
         {/* Payment Button */}
         <div className="p-6">
-          <PaymentButton
-            amount={currentAmount}
-            recipientAddress={listing.ownerWallet || "0x742d35Cc6634C0532925a3b8D0C9e3e0C0c0c0c0"} // Placeholder
-            onPaymentSuccess={handlePaymentSuccess}
-            onPaymentError={handlePaymentError}
-            payerInfo={payerInfo}
-            className="w-full"
-            // --- 12. SET DYNAMIC THEME ---
-            colorScheme={theme}
-            customText={`Pay ${paymentService.formatAmount(currentAmount)} with Base Pay`}
-          />
+          {PAYMENTS_ENABLED ? (
+            <PaymentButton
+              amount={currentAmount}
+              recipientAddress={listing.ownerWallet || "0x742d35Cc6634C0532925a3b8D0C9e3e0C0c0c0c0"} // Placeholder
+              onPaymentSuccess={handlePaymentSuccess}
+              onPaymentError={handlePaymentError}
+              payerInfo={payerInfo}
+              className="w-full"
+              // --- 12. SET DYNAMIC THEME ---
+              colorScheme={theme}
+              customText={`Pay ${paymentService.formatAmount(currentAmount)} with Base Pay`}
+            />
+          ) : (
+            <p className="text-center text-subtle-text-color">{PAYMENTS_DISABLED_MESSAGE}</p>
+          )}
           
           <div className="mt-4 text-center">
             <button
